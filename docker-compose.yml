@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  react-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Uncomment for multi-platform builds
+      # platforms:
+      #   - linux/amd64
+      #   - linux/arm64
+      #   - linux/arm/v7
+    image: react-app:latest
+    container_name: react-app
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Development mode (optional)
+  react-app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: react-app-dev:latest
+    container_name: react-app-dev
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+    environment:
+      - NODE_ENV=development
+    profiles:
+      - dev
